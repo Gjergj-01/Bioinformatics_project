@@ -2,6 +2,10 @@ rm(list = ls())
 
 options(stringAsFactors = F)
 library(stringr)
+library(pheatmap)
+library(enrichR)
+library(ggplot2)
+library(forcats)
 
 setwd("~/Desktop/current_semester/Bioinformatics/project")
 
@@ -12,12 +16,16 @@ prc_IQR <- 0.1
 thr_FC <- 2
 thr_pval <- 0.05
 paired <- TRUE 
+top_term <- 10   # For functional enrichment analysis
 
 ########################################################
 # SOURCE FILES
 
 source("src/Pre-processing/pre-processing.R")
 source("src/Filtering/filtering.R")
+source("src/plotting/generate_plots.R")
+source("src/enrichment_analsys/getEnrichment.R")
+source("src/enrichment_analsys/getEnrichmentPlot.R")
 
 ########################################################
 
@@ -117,6 +125,41 @@ write.table(pzC_com, file = filename_list_tumor, sep = "\t",
 ########################################################
 # STEP 4: Plots
 ########################################################
+get_plots(data, results, direction)
+
+
+########################################################
+# STEP 5: Functional Enrichment Analysis
+########################################################
+
+dirEnrich <- paste0(dirDataset, "Functional_Enrichment/")
+
+if (!dir.exists(dirEnrich)) {
+  dir.create(dirEnrich)
+} else {
+  print(paste("The directory", dirEnrich, "already exists"))
+}
+
+file_input_list <- "results/LUAD/DEG_analysis/DEG_results.txt"
+
+# Load the dataset
+dbs <- listEnrichrDbs()
+dbs <- c("DisGeNET", 
+         "GO_Molecular_Function_2025", 
+         "GO_Biological_Process_2025", 
+         "KEGG_2026")
+
+input_list <- read.table(file_input_list, sep = "\t", header = T, 
+                         check.names = F, quote = "")
+
+list <- split(input_list$genes, input_list$direction)
+
+df <- lapply(list, function(x) {
+  enrichr(x, dbs)
+})
+
+getEnrichment(df$UP, "UP")
+getEnrichment(df$DOWN, "DOWN")
 
 
 

@@ -128,7 +128,7 @@ filter_data <- function(dataC, dataN, data, genes, paired, thr_FC, thr_pval) {
   
   png(paste0(dirFiltering, "Number_DEGs.png"), width = 800, height = 600, res = 100)
   barplot(table(direction), 
-          col = c("cyan", "orange"), 
+          col = c("steelblue", "orange"), 
           main = "Number of Differentially Expressed Genes", 
           xlab = "Direction",
           ylab = "Gene count", 
